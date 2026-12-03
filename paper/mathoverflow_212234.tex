@@ -1,0 +1,922 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\dv}{\mathrm{div}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\TGV}{\mathrm{TGV}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\leandecl}[2]{\texttt{#1} (\texttt{\#L#2})}
+
+\title[Best Constant of a Poincare-Type Inequality in BV and BD]{The Exact Best Constant and Geometric Variation of a Poincare-Type Inequality in BV and BD Spaces}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 49J45, 26D10; Secondary 46E35, 35A23, 49Q20}
+\keywords{Functions of bounded variation, bounded deformation, total generalized variation, Poincare-type inequality, sharp constant, Killing vector fields, dual calibration}
+
+\begin{document}
+
+\begin{abstract}
+For a bounded connected open set $\Omega \subset \R^N$ ($N \ge 1$), let $C_*(\Omega)$ be
+the least constant in the second-order total generalized variation Poincare-type
+inequality
+$\|Du\|_{\cM(\Omega)} \le C\bigl(\|Du - w\|_{\cM(\Omega)} + \|u\|_{L^1(\Omega)}\bigr)$
+over all $u \in BV(\Omega)$ and all $w \in \ker \cE(\Omega)$, where $\|\cdot\|_{\cM(\Omega)}$
+is the isotropic Radon total-variation norm and
+$\cE w = \tfrac{1}{2}(\nabla w + \nabla w^{\mathsf{T}})$ is the distributional symmetric
+gradient. Answering a 2015 MathOverflow question of JumpJump, we prove that
+$C_*((0, 1)^2) = 3\sqrt{2}$ on the open planar unit square, establish the decoupled bound
+$\|Du\|_{\cM((0, 1)^2)} \le (3 + \tfrac{1}{2}\sqrt{6})\|Du - w\|_{\cM((0, 1)^2)} +
+3\sqrt{2}\,\|u\|_{L^1((0, 1)^2)}$ with $3 + \tfrac{1}{2}\sqrt{6} < 3\sqrt{2}$, verify that
+restricting $u$ to $C^\infty(\R^2)$ leaves the best constant unchanged, deduce
+$C_*((0, L)^2) = 3\sqrt{2}/L$ for $0 < L \le 1$, and classify all extremizers on
+$(0, 1)^2$ as $(0, 0)$ together with the two centered diagonal affine families
+$u(x) = \alpha(x_1 + x_2 - 1)$, $w = (\alpha, \alpha)$ and $u(x) = \alpha(x_1 - x_2)$,
+$w = (\alpha, -\alpha)$ ($\alpha \ne 0$). In every dimension $N \ge 1$, after proving the
+distributional Killing characterization of $\ker \cE(\Omega)$, we establish Euclidean
+invariance, dilation scaling, attainment of $C_*(\Omega)$ with decoupled threshold $2$,
+monotonicity and continuity of $r \mapsto C_*(r\Omega)$, the universal bound
+$C_*(\Omega) > 2$, the limit $\lim_{r \to \infty} C_*(r\Omega) = 2$, the small-scale bound
+$r C_*(r\Omega) \ge \Lambda_1(\Omega) > 0$, a quantitative inner-outer ball bound
+$C_*(\Omega) \le 1 + \kappa_N (R/r)^{N+1}\max(1, 1/r)$, the exact range $(2, \infty)$ on
+balls and smooth bounded domains, and $\sup_{|\Omega| = 1} C_*(\Omega) = \infty$ among
+smooth planar domains. For $N = 1$ we obtain $C_*((0, L)) = 4/L$ on $(0, 4/3]$ and
+$1 + \sqrt{L/(L - 1)}$ on $(4/3, \infty)$. All results are formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Statement of Results}\label{sec:intro}
+
+\subsection{Background and problem formulation}
+Bredies, Kunisch, and Pock~\cite{BKP10} introduced second-order total generalized variation
+($\TGV^2$; see also the survey~\cite{BH20}), coupling the space $BV(\Omega)$ of functions
+of bounded variation~\cite{AFP00} with the space $BD(\Omega)$ of vector fields of bounded
+deformation~\cite{ACDM97,TS80}. Let $\Omega \subset \R^N$ be open, endowed with the
+Euclidean inner product $\langle \cdot, \cdot \rangle$, Euclidean norm $|\cdot|$, and
+Lebesgue measure $\cL^N$ (also written $|\Omega| = \cL^N(\Omega)$). For $u \in L^1(\Omega)$
+and $w \in L^1_{\mathrm{loc}}(\Omega; \R^N)$, the isotropic dual Radon norms of $Du$ and
+$Du - w$ are
+\begin{align*}
+  \|Du\|_{\cM(\Omega)} &= \sup_{\varphi \in \cT(\Omega)}
+    \int_\Omega u(x)\,\dv\,\varphi(x)\,dx, \\
+  \|Du - w\|_{\cM(\Omega)} &= \sup_{\varphi \in \cT(\Omega)}
+    \int_\Omega \bigl(u(x)\,\dv\,\varphi(x) + \langle w(x), \varphi(x) \rangle\bigr)\,dx,
+\end{align*}
+over $\cT(\Omega) = \{\varphi \in C^1_c(\Omega; \R^N) : \sup_{x \in \Omega} |\varphi(x)|
+\le 1\}$, and $BV(\Omega) = \{u \in L^1(\Omega) : \|Du\|_{\cM(\Omega)} < \infty\}$. The
+distributional symmetric gradient $\cE w = \tfrac{1}{2}(\nabla w + \nabla w^{\mathsf{T}})$
+vanishes on $\Omega$---written $w \in \ker \cE(\Omega)$---when
+$w \in L^1_{\mathrm{loc}}(\Omega; \R^N)$ satisfies
+$\int_\Omega \langle w(x), \dv\,\Phi(x) \rangle\,dx = 0$ for every symmetric matrix field
+$\Phi \in C^\infty_c(\Omega; \R^{N \times N}_{\mathrm{sym}})$, where
+$(\dv\,\Phi)_i = \sum_{j = 1}^N \partial_j \Phi_{ij}$.
+
+In proving norm equivalence and coercivity for $\TGV^2$-regularized inverse problems
+(see~\cite[Theorem~3.3, eq.~(4)]{BV11} and~\cite{BKV13,PB15}), Bredies and Valkonen
+established by compactness contradiction the Poincare-type inequality
+\begin{equation}\label{eq:poinc}
+  \|Du\|_{\cM(\Omega)} \le C\bigl(\|Du - w\|_{\cM(\Omega)} + \|u\|_{L^1(\Omega)}\bigr)
+  \qquad \text{for all } u \in BV(\Omega),\ w \in \ker \cE(\Omega),
+\end{equation}
+where $\|u\|_{L^1(\Omega)} = \int_\Omega |u(x)|\,dx$. Let $\cA(\Omega)$ be the set of all
+$C \ge 0$ satisfying~\eqref{eq:poinc} and put $C_*(\Omega) = \inf \cA(\Omega)$.
+
+\begin{question}[{JumpJump, MathOverflow Question 212234~\cite{Jum15}}]\label{q:mo}
+Determine the optimal constant $C_*(\Omega)$ in~\eqref{eq:poinc}, characterize how
+$C_*(\Omega)$ depends on $\Omega$ \textup{(}including how large or small it can be
+made\textup{)}, and compute $C_*((0, 1)^2)$ explicitly on the planar unit square.
+\end{question}
+
+Unlike the homogeneous first-order $L^1$-Poincare inequality
+$\|u - u_\Omega\|_{L^1(\Omega)} \le \tfrac{1}{2}\mathrm{diam}(\Omega)\|Du\|_{\cM(\Omega)}$
+on convex domains~\cite{AD04}, inequality~\eqref{eq:poinc} couples two competing regimes:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item \emph{Pure-gradient affine modes} ($u(x) = \langle e, x \rangle - c$, $w \equiv e \in
+  \mathbb{S}^{N - 1}$), which satisfy $\|Du - w\|_{\cM(\Omega)} = 0$ and enforce
+  $C_*(\Omega) \ge \Lambda_1(\Omega)$, where
+  \begin{equation}\label{eq:lam1}
+    \Lambda_1(\Omega) = \sup_{e \in \mathbb{S}^{N - 1},\, c \in \R}
+      \frac{|\Omega|}{\int_\Omega |\langle e, x \rangle - c|\,dx};
+  \end{equation}
+\item \emph{Oscillatory gradient-cancellation modes} ($w \equiv e$ with $u$ a
+  high-frequency asymmetric sawtooth of slopes $1$ and $-(1 - \varepsilon)/\varepsilon$
+  joined to boundary ramps of slope $1$), which drive $\|u\|_{L^1(\Omega)} \to 0$ while
+  keeping $\|Du\|_{\cM(\Omega)} / \|Du - w\|_{\cM(\Omega)} > 2$ at every scale, and
+  interact with skew-symmetric rotations $\{Ax : A^{\mathsf{T}} = -A\} \subset
+  \ker \cE(\Omega)$ for $N \ge 2$.
+\end{enumerate}
+Dual vector-field calibration (compare Anzellotti~\cite{Anz83}) requires continuous fields
+$\psi : \Omega \to \R^N$ with vanishing normal trace on $\partial\Omega$, bounded weak
+divergence $|\dv\,\psi| \le C$, normalized projection
+$\int_\Omega \langle b, \psi \rangle = |b|\,|\Omega|$, orthogonality to rotations, and
+pointwise Euclidean norm $|\psi(x)| \le C - 1$. On $(0, 1)^2$, the naive coordinate-wise
+tent exceeds norm $2$ near the origin at diagonal slope $s = 1$; in
+Section~\ref{sec:square} we introduce an even quintic stream-function correction that
+enforces $|\Psi^{(s)}(z)| \le 2$ uniformly across all $s \in [0, 1]$ and all
+$z \in (-\tfrac{1}{2}, \tfrac{1}{2})^2$.
+
+\subsection{Statement of main results}
+We begin with the distributional structure of $\ker \cE(\Omega)$ and the general scaling
+and attainment theory of $C_*(\Omega)$.
+
+\begin{theorem}[Distributional characterization of $\ker \cE(\Omega)$]\label{thm:ker}
+Let $N \ge 0$ and let $\Omega \subset \R^N$ be connected and open. One has
+$w \in \ker \cE(\Omega)$ if and only if there exist $A \in \R^{N \times N}$ with
+$A^{\mathsf{T}} = -A$ and $b \in \R^N$ such that $w(x) = Ax + b$ for $\cL^N$-almost every
+$x \in \Omega$ \textup{(\leandecl{mem\us kerSymGrad\us iff}{1219})}.
+\end{theorem}
+
+\begin{theorem}[Euclidean invariance, scaling, attainment, and continuity]\label{thm:struct}
+Let $N \ge 0$ and let $\Omega \subset \R^N$ be open.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For every orthogonal map $R \in O(N)$ and shift $x_0 \in \R^N$, the isometry
+  $T(x) = Rx + x_0$ satisfies $\cA(T(\Omega)) = \cA(\Omega)$ and
+  $C_*(T(\Omega)) = C_*(\Omega)$
+  \textup{(\leandecl{admissibleConstants\us isometry\us eq}{2742},
+  \leandecl{bestConstant\us isometry\us invariant}{2760})}.
+\item For every $r > 0$, a number $C \ge 0$ lies in $\cA(r\Omega)$ if and only if
+  \textup{(\leandecl{mem\us admissibleConstants\us smul\us iff}{5194})}
+  \begin{equation}\label{eq:scale}
+    \|Du\|_{\cM(\Omega)} \le C\bigl(\|Du - w\|_{\cM(\Omega)} + r\,\|u\|_{L^1(\Omega)}\bigr)
+    \qquad \text{for all } u \in BV(\Omega),\ w \in \ker \cE(\Omega).
+  \end{equation}
+\item Assume $\Omega$ is bounded and connected. For every $\varepsilon > 0$, there exists
+  $M \ge 0$ such that
+  \begin{equation}\label{eq:decN}
+    \|Du\|_{\cM(\Omega)} \le (2 + \varepsilon)\|Du - w\|_{\cM(\Omega)} +
+      M\,\|u\|_{L^1(\Omega)}
+    \qquad \text{for all } u \in BV(\Omega),\ w \in \ker \cE(\Omega).
+  \end{equation}
+  In particular, $\cA(\Omega)$ is nonempty and
+  $C_*(\Omega) = \min \cA(\Omega) \in \cA(\Omega)$
+  \textup{(\leandecl{forall\us gt\us two\us exists\us decoupled}{5911},
+  \leandecl{isLeast\us bestConstant}{5942})}.
+\item When $\Omega$ is bounded and connected and $0 < r_1 \le r_2$, we have
+  $C_*(r_2 \Omega) \le C_*(r_1 \Omega) \le (r_2 / r_1)\,C_*(r_2 \Omega)$, and the map
+  $r \mapsto C_*(r\Omega)$ is continuous on $(0, \infty)$
+  \textup{(\leandecl{bestConstant\us smul\us antitone}{5976},
+  \leandecl{bestConstant\us smul\us le\us mul}{5993},
+  \leandecl{continuousOn\us bestConstant\us smul}{6018})}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Decoupled bound and exact best constant on $(0, 1)^2$ and $(0, L)^2$]\label{thm:sq}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For every $u \in BV((0, 1)^2)$ and $w \in \ker \cE((0, 1)^2)$
+  \textup{(\leandecl{unitSquare\us decoupled\us inequality}{4653})},
+  \begin{equation}\label{eq:decsq}
+    \|Du\|_{\cM((0, 1)^2)} \le \Bigl(3 + \frac{\sqrt{6}}{2}\Bigr)
+      \|Du - w\|_{\cM((0, 1)^2)} + 3\sqrt{2}\,\|u\|_{L^1((0, 1)^2)},
+  \end{equation}
+  where $3 + \tfrac{1}{2}\sqrt{6} \approx 4.224745 < 4.242641 \approx 3\sqrt{2}$.
+\item The least constant in~\eqref{eq:poinc} on $(0, 1)^2$ is $C_*((0, 1)^2) = 3\sqrt{2}$
+  \textup{(\leandecl{isLeast\us unitSquare}{4668},
+  \leandecl{bestConstant\us unitSquare}{4723})}.
+\item Restricting~\eqref{eq:poinc} to $u \in C^\infty(\R^2) \cap BV((0, 1)^2)$ and
+  $w \in \ker \cE((0, 1)^2)$ has the same least constant $3\sqrt{2}$
+  \textup{(\leandecl{isLeast\us unitSquare\us smooth}{5149})}.
+\item For every $0 < L \le 1$, $C_*((0, L)^2) = 3\sqrt{2}/L$
+  \textup{(\leandecl{bestConstant\us scaledSquare}{5382})}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Classification of extremizers on $(0, 1)^2$]\label{thm:eq}
+Let $u \in BV((0, 1)^2)$ and $w \in \ker \cE((0, 1)^2)$. Equality
+$\|Du\|_{\cM((0, 1)^2)} = 3\sqrt{2}\bigl(\|Du - w\|_{\cM((0, 1)^2)} +
+\|u\|_{L^1((0, 1)^2)}\bigr)$ holds if and only if one of the following holds
+$\cL^2$-almost everywhere on $(0, 1)^2$
+\textup{(\leandecl{unitSquare\us equality\us iff}{4731})}:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $u(x) = 0$ and $w(x) = (0, 0)$;
+\item for some $\alpha \in \R \setminus \{0\}$, $u(x_1, x_2) = \alpha(x_1 + x_2 - 1)$ and
+  $w(x_1, x_2) = (\alpha, \alpha)$;
+\item for some $\alpha \in \R \setminus \{0\}$, $u(x_1, x_2) = \alpha(x_1 - x_2)$ and
+  $w(x_1, x_2) = (\alpha, -\alpha)$.
+\end{enumerate}
+\end{theorem}
+
+Call $\Omega \subset \R^N$ a \emph{smooth bounded domain}
+(\leandecl{IsSmoothBoundedDomain}{165}) if $\Omega$ is open, bounded, and connected, and
+for every $p \in \partial\Omega$ there exist an open neighborhood $U \ni p$ and
+$g \in C^\infty(\R^N)$ with $Dg(p) \ne 0$ such that
+$\Omega \cap U = \{x \in U : g(x) < 0\}$.
+
+\begin{theorem}[General-$N$ domain variation, quantitative bounds, and range]\label{thm:genN}
+Let $N \ge 1$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Every nonempty bounded open set $\Omega \subset \R^N$ with $\cA(\Omega) \ne \emptyset$
+  \textup{(}hence every bounded connected open $\Omega$\textup{)} obeys $C_*(\Omega) > 2$
+  \textup{(\leandecl{two\us lt\us bestConstant}{7315})}.
+\item Every bounded connected open set $\Omega \subset \R^N$ satisfies
+  \textup{(\leandecl{tendsto\us bestConstant\us smul\us atTop}{7413},
+  \leandecl{affineConstant\us le\us mul\us bestConstant\us smul}{7497})}
+  \begin{equation}\label{eq:asymp}
+    \lim_{r \to \infty} C_*(r\Omega) = 2, \qquad
+    0 < \Lambda_1(\Omega) \le r\,C_*(r\Omega) \quad \text{for all } r > 0.
+  \end{equation}
+\item There exists $\kappa_N > 0$ depending only on $N$ such that every connected open set
+  $\Omega \subset \R^N$ with $B(x_0, r) \subset \Omega \subset B(x_0, R)$ for some
+  $x_0 \in \R^N$ and $0 < r \le R$ satisfies
+  \textup{(\leandecl{bestConstant\us ball\us sandwich\us le}{7549})}
+  \begin{equation}\label{eq:sand}
+    C_*(\Omega) \le 1 + \kappa_N \Bigl(\frac{R}{r}\Bigr)^{N + 1}
+      \max\Bigl(1, \frac{1}{r}\Bigr).
+  \end{equation}
+\item On open balls and on smooth bounded domains, $C_*$ attains the exact range
+  \begin{equation}\label{eq:range}
+    \{C_*(B(0, r)) : r > 0\} =
+    \{C_*(\Omega) : \Omega \subset \R^N \text{ smooth bounded domain}\} = (2, \infty),
+  \end{equation}
+  \textup{(\leandecl{range\us bestConstant\us ball}{7846};
+  \leandecl{range\us bestConstant\us smoothDomain}{7889})}.
+\item For every $M \in \R$, there exists a smooth bounded planar ellipse $\Omega \subset
+  \R^2$ with $\cL^2(\Omega) = 1$ and $C_*(\Omega) > M$
+  \textup{(\leandecl{fixedArea\us smoothDomains\us unbounded}{7904})}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact one-dimensional closed form and phase transition]\label{thm:1d}
+For every $L > 0$, the least constant in~\eqref{eq:poinc} on $(0, L) \subset \R$ is
+\textup{(\leandecl{isLeast\us interval}{8281},
+\leandecl{bestConstant\us interval}{8537})}
+\begin{equation}\label{eq:1d}
+  C_*((0, L)) = \begin{cases}
+    4 / L, & \text{if } 0 < L \le 4 / 3, \\[3pt]
+    1 + \sqrt{L / (L - 1)}, & \text{if } L > 4 / 3.
+  \end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{remark}
+At the critical length $L_c = 4/3$, the two branches of~\eqref{eq:1d} join with $C^1$
+regularity: both give value $3$ and derivative $-9/4$, while the second derivative jumps
+from $27/8$ as $L \to (4/3)^-$ to $27/32 + 81/8 = 351/32$ as $L \to (4/3)^+$. On
+$(0, 4/3]$, $u(x) = x - L/2$ with $w \equiv 1$ attains $C_*((0, L)) = 4/L =
+\Lambda_1((0, L))$; on $(4/3, \infty)$, symmetric boundary ramps of width
+$\ell_* = L - \sqrt{L(L - 1)} \in (0, L/2)$ coupled to high-frequency asymmetric sawteeth
+yield $C_*((0, L)) = 1 + \sqrt{L/(L - 1)} > 4/L$ and $C_*((0, L)) \downarrow 2$ as
+$L \to \infty$. Table~\ref{tab:vals} records representative exact values.
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact values and asymptotic regimes of $C_*(\Omega)$.}\label{tab:vals}
+\footnotesize
+\begin{tabular}{@{}lclcl@{}}
+\toprule
+Domain $\Omega$ & $N$ & Exact $C_*(\Omega)$ & Numerical value & Dominating regime \\
+\midrule
+$(0, L)$, $0 < L \le 1$ & $1$ & $4/L$ & $4.000000$ ($L = 1$) & Centered affine $x - L/2$ \\
+$(0, 4/3)$ & $1$ & $3$ & $3.000000$ & Critical transition $L_c = 4/3$ \\
+$(0, 2)$ & $1$ & $1 + \sqrt{2}$ & $2.414214$ & Sawtooth core and boundary ramps \\
+$(0, 5)$ & $1$ & $1 + \sqrt{5}/2$ & $2.118034$ & Sawtooth core and boundary ramps \\
+$(0, L)^2$, $0 < L \le 1$ & $2$ & $3\sqrt{2}/L$ & $4.242641/L$ & Centered diagonal affine \\
+$(0, 1)^2$ & $2$ & $3\sqrt{2}$ & $4.242641$ & Diagonal $\alpha(x_1 \pm x_2 - c_\pm)$ \\
+Ellipse $\Omega_a$, $|\Omega_a| = 1$ & $2$ & $\ge a$ ($a > 1$) & $\to +\infty$ ($a \to \infty$) & Minor-axis linear mode \\
+$r\Omega$, $r \to \infty$ & $\ge 1$ & $\to 2^+$ & $2.000000$ & Universal high-frequency limit \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Distributional Foundations, Killing Fields, and Calibration}\label{sec:prelim}
+
+\subsection{Duality and integration by parts}
+Let $\Omega \subset \R^N$ be open with standard basis $\{e_1, \dots, e_N\}$. Since
+$0 \in \cT(\Omega)$ and $-\cT(\Omega) = \cT(\Omega)$, $\|Du\|_{\cM(\Omega)} \ge 0$ for
+$u \in BV(\Omega)$ and $\|Du - w\|_{\cM(\Omega)} \ge 0$ whenever the defining pairing set
+is bounded above; both depend only on a.e.\ classes of $(u, w)$ on $\Omega$.
+
+\begin{lemma}[Dual triangle inequality and scaling]\label{lem:dual}
+Let $\Omega \subset \R^N$ be open, $u \in BV(\Omega)$, and $w \in L^1(\Omega; \R^N)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item The pairing set defining $\|Du - w\|_{\cM(\Omega)}$ is bounded above, and
+  $\|Du\|_{\cM(\Omega)} \le \|Du - w\|_{\cM(\Omega)} + \int_\Omega |w(x)|\,dx$.
+\item If $\psi \in C^1_c(\Omega; \R^N)$ obeys $|\psi(x)| \le M$ on $\Omega$ ($M \ge 0$),
+  then $\int_\Omega (u\,\dv\,\psi + \langle w, \psi \rangle)\,dx \le
+  M\,\|Du - w\|_{\cM(\Omega)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For $\varphi \in \cT(\Omega)$, $|\langle w, \varphi \rangle| \le |w|$ gives both
+$\int_\Omega (u\,\dv\,\varphi + \langle w, \varphi \rangle) \le \|Du\|_{\cM(\Omega)} +
+\int_\Omega |w|$ and $\int_\Omega u\,\dv\,\varphi \le \|Du - w\|_{\cM(\Omega)} +
+\int_\Omega |w|$, proving~(1). For~(2), either $M = 0$ (so $\psi = 0$ and $\dv\,\psi = 0$
+on $\Omega$) or $M > 0$ and $M^{-1}\psi \in \cT(\Omega)$.
+\end{proof}
+
+By Fubini slicing along $e_i$ and the fundamental theorem of calculus, any
+$f, g \in C^1(\R^N)$ with $g$ compactly supported satisfy
+$\int_{\R^N} f\,\partial_i g\,dx = -\int_{\R^N} (\partial_i f)\,g\,dx$; hence
+$\int_\Omega u\,\dv\,\varphi\,dx = -\int_\Omega \langle \nabla u, \varphi \rangle\,dx$ for
+$u \in C^1(\R^N)$ and $\varphi \in C^1_c(\Omega; \R^N)$. For any $\delta > 0$, we fix
+radial mollifiers $\rho_k \in C^\infty_c(\R^N)$ with $\rho_k \ge 0$,
+$\rho_k(-x) = \rho_k(x)$, $\int_{\R^N} \rho_k = 1$, and
+$\supp\,\rho_k = \overline{B(0, r_k)}$ where $0 < r_k \le \delta/(k + 1)$.
+
+\subsection{Proof of Theorem~\ref{thm:ker}}
+If $w(x) = Ax + b$ a.e.\ on $\Omega$ with $A^{\mathsf{T}} = -A$, then
+$w \in L^1_{\mathrm{loc}}(\Omega; \R^N)$ and for every symmetric
+$\Phi \in C^\infty_c(\Omega; \R^{N \times N}_{\mathrm{sym}})$, integration by parts gives
+$\int_\Omega \sum_{i, j} w_i\,\partial_j \Phi_{ij}\,dx =
+-\int_{\R^N} \sum_{i, j} A_{ij}\Phi_{ij}\,dx = 0$ by skew-symmetry of $A$ and symmetry of
+$\Phi$, so $w \in \ker \cE(\Omega)$.
+
+Conversely, let $w \in \ker \cE(\Omega)$. First, if $h \in C^\infty(B(x_0, r); \R^N)$
+($r > 0$) satisfies $\partial_j h_i + \partial_i h_j = 0$ for all $i, j$, the Schwarz
+braid identity
+$2\,\partial_k \partial_j h_i = \partial_k(\partial_j h_i + \partial_i h_j) +
+\partial_j(\partial_k h_i + \partial_i h_k) - \partial_i(\partial_j h_k + \partial_k h_j)
+= 0$ forces each $\partial_j h_i$ to be a constant $A_{ij}$ on $B(x_0, r)$ with
+$A^{\mathsf{T}} = -A$, and then $h(x) - Ax$ has zero derivative and equals a constant
+$b \in \R^N$ on $B(x_0, r)$.
+
+Next, on any ball $B(x_0, 2r) \subset \Omega$ ($r > 0$), set
+$\tilde w = w\,\mathbf{1}_{B(x_0, 3r/2)} \in L^1(\R^N; \R^N)$ and mollify with $\rho_k$ of
+radius $r_k \le r/4$ to form $h^{(k)} = \rho_k * \tilde w \in C^\infty(\R^N; \R^N)$. For
+any $\eta \in C^\infty_c(B(x_0, r))$, $y \in \overline{B(0, r_k)}$, and $1 \le i, j \le N$,
+the symmetric test field
+$\Phi^{(y)}(z) = \tfrac{1}{2}\eta(z + y)(e_i \otimes e_j + e_j \otimes e_i)$ is supported
+in $B(x_0, \tfrac{5}{4} r) \subset \Omega$, so Fubini's theorem and
+$w \in \ker \cE(\Omega)$ give
+$\int_{B(x_0, r)} (\partial_j h^{(k)}_i + \partial_i h^{(k)}_j)\,\eta\,dx = 0$. By
+continuity and the smooth step, $h^{(k)}(x) = A^{(k)} x + b^{(k)}$ on $B(x_0, r)$ with
+$(A^{(k)})^{\mathsf{T}} = -A^{(k)}$, while $h^{(k)} \to w$ a.e.\ on $B(x_0, r)$ by
+Lebesgue differentiation. Since $Ax + b = 0$ on $B(x_0, r)$ forces $(A, b) = (0, 0)$, the
+coordinates of $(A^{(k)}, b^{(k)})$ converge (by pairing with fixed dual test functions or
+evaluating at $N + 1$ points in general position from the full-measure convergence set) to
+$(A, b)$ with $A^{\mathsf{T}} = -A$, giving $w(x) = Ax + b$ a.e.\ on $B(x_0, r)$.
+
+Finally, pick $B(x_0, 2r_0) \subset \Omega$ with Killing pair $(A, b)$ on $B(x_0, r_0)$,
+and let $S$ be the set of $x \in \Omega$ admitting $\rho > 0$ with $B(x, \rho) \subset
+\Omega$ and $w(y) = Ay + b$ for a.e.\ $y \in B(x, \rho)$. Then $x_0 \in S$, $S$ is open,
+and $\Omega \setminus S$ is open because any overlapping witness balls force equality of
+their Killing pairs. Connectedness gives $S = \Omega$, and second countability yields
+$w(x) = Ax + b$ a.e.\ on $\Omega$. The same argument for scalar distributions proves that
+any $f \in L^1_{\mathrm{loc}}(\Omega)$ with zero distributional gradient on connected open
+$\Omega$ is a.e.\ constant. \qed
+
+\subsection{Zero-normal-trace calibration on bounded convex domains}
+
+\begin{lemma}[Star-shaped calibration pairing]\label{lem:calib}
+Let $\Omega \subset \R^N$ be bounded, convex, and open with $0 \in \Omega$. Suppose
+$\psi : \R^N \to \R^N$, $g : \R^N \to \R$, and $M_0, M_1 \ge 0$ satisfy: $\psi$ is
+continuous on $\Omega$ with $|\psi| \le M_0$ on $\Omega$; $g$ is strongly measurable on
+$\Omega$ with $|g| \le M_1$ on $\Omega$; and for every $\eta \in C^\infty_c(\R^N)$
+\textup{(}without boundary vanishing on $\partial\Omega$\textup{)},
+\begin{equation}\label{eq:wdiv}
+  \int_\Omega \langle \psi(x), \nabla\eta(x) \rangle\,dx =
+  -\int_\Omega g(x)\,\eta(x)\,dx.
+\end{equation}
+Then for every $u \in BV(\Omega)$ and $w \in L^1(\Omega; \R^N)$,
+\begin{equation}\label{eq:cal1}
+  \int_\Omega \langle w(x), \psi(x) \rangle\,dx \le
+  M_0\,\|Du - w\|_{\cM(\Omega)} + M_1\,\|u\|_{L^1(\Omega)}.
+\end{equation}
+If moreover $g$ is continuous at $\cL^N$-a.e.\ point of $\Omega$, then
+\begin{equation}\label{eq:cal2}
+  \int_\Omega \bigl(u(x)\,g(x) + \langle w(x), \psi(x) \rangle\bigr)\,dx \le
+  M_0\,\|Du - w\|_{\cM(\Omega)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $\theta \in (0, 1)$ and $B(0, \delta_0) \subset \Omega$. By convexity,
+$\overline{\theta\Omega} + \overline{B(0, \varepsilon_0)} \subset \Omega$ with
+$\varepsilon_0 = \tfrac{1}{2}(1 - \theta)\delta_0 > 0$. Set
+$\psi_\theta(y) = \mathbf{1}_{\theta\Omega}(y)\,\psi(\theta^{-1} y)$ and
+$g_\theta(y) = \mathbf{1}_{\theta\Omega}(y)\,\theta^{-1} g(\theta^{-1} y)$; changing
+variables $y = \theta x$ in~\eqref{eq:wdiv} gives
+$\int_{\R^N} \langle \psi_\theta, \nabla\eta \rangle = -\int_{\R^N} g_\theta\,\eta$ for
+all $\eta \in C^\infty_c(\R^N)$. With radial mollifiers $\rho_k$ of radius
+$r_k \le \varepsilon_0/(k + 1)$, $\varphi_k = \rho_k * \psi_\theta \in
+C^\infty_c(\Omega; \R^N)$ satisfies $|\varphi_k| \le M_0$ and
+$\dv\,\varphi_k = \rho_k * g_\theta$ (so $|\dv\,\varphi_k| \le \theta^{-1} M_1$). Applying
+Lemma~\ref{lem:dual}(2) to $\varphi_k$ and letting $k \to \infty$ by Lebesgue
+differentiation and dominated convergence yields
+$\int_\Omega (u\,g_\theta + \langle w, \psi_\theta \rangle) \le
+M_0\,\|Du - w\|_{\cM(\Omega)}$. Bounding $|u\,g_\theta| \le \theta^{-1} M_1 |u|$ and
+sending $\theta \to 1^-$ gives~\eqref{eq:cal1}; when $g$ is a.e.\ continuous on $\Omega$,
+$g_\theta \to g$ a.e.\ with $|u\,g_\theta| \le 2 M_1 |u|$ for $\theta \ge 1/2$,
+giving~\eqref{eq:cal2}.
+\end{proof}
+
+Finally, on any bounded open $\Omega \subset \R^N$, every affine pair
+$u(x) = \langle b, x \rangle + c$, $w \equiv b$ ($b \in \R^N$, $c \in \R$) lies in
+$BV(\Omega) \times \ker \cE(\Omega)$ and obeys
+\begin{equation}\label{eq:aff}
+  \|Du\|_{\cM(\Omega)} = |b|\,|\Omega|, \qquad \|Du - w\|_{\cM(\Omega)} = 0,
+\end{equation}
+by integration by parts and testing $\varphi = -|b|^{-1}\zeta b$ over smooth cutoffs
+$0 \le \zeta \le 1$ supported in $\Omega$ via inner regularity of $\cL^N$.
+
+\section{Exact Best Constant and Extremizers on the Unit Square}\label{sec:square}
+
+\subsection{Centered square and sharp rotational bound}
+By Theorem~\ref{thm:struct}(1) (proved independently in Section~\ref{sec:genN}), shifting
+by $(\tfrac{1}{2}, \tfrac{1}{2})$ transfers $(0, 1)^2$ to the centered square
+$Q = (-\tfrac{1}{2}, \tfrac{1}{2})^2$. By Theorem~\ref{thm:ker}, every $w \in \ker \cE(Q)$
+agrees a.e.\ with $w_{b, a}(z_1, z_2) = (b_1 - a z_2, b_2 + a z_1)$ for some
+$b = (b_1, b_2) \in \R^2$ and $a \in \R$ (\leandecl{pKill}{182}), and Cauchy--Schwarz
+gives
+\begin{equation}\label{eq:l1kill}
+  \int_Q |w_{b, a}(z)|\,dz \le |b| + |a|\int_Q |z|\,dz \le
+  |b| + \frac{\sqrt{6}}{6}\,|a|,
+\end{equation}
+since $\int_Q (z_1^2 + z_2^2)\,dz = \tfrac{1}{12} + \tfrac{1}{12} = \tfrac{1}{6}$. (Using
+the exact integral $\int_Q |z|\,dz = \tfrac{1}{6}(\sqrt{2} + \log(1 + \sqrt{2})) \approx
+0.382598 < 0.408248 \approx 1/\sqrt{6}$ sharpens $3 + \tfrac{1}{2}\sqrt{6}$
+in~\eqref{eq:decsq} further to $3 + \tfrac{1}{2}(\sqrt{2} + \log(1 + \sqrt{2})) \approx
+4.147794$, while $1/\sqrt{6}$ already lies below $3\sqrt{2} - 3 \approx 1.242641$.)
+
+\begin{lemma}[Rotational bound on $Q$, \leandecl{centeredSquare\us rotation\us bound}{2858}]\label{lem:rot}
+For every $u \in BV(Q)$, $b \in \R^2$, and $a \in \R$, one has
+$|a| \le 3\,\|Du - w_{b, a}\|_{\cM(Q)}$.
+\end{lemma}
+
+\begin{proof}
+For $\delta \in (0, 1/4)$, the truncated pyramid
+$d_\delta(z) = \max\bigl(\tfrac{1}{2} - \delta - \max(|z_1|, |z_2|), 0\bigr)$ is
+$1$-Lipschitz in the Euclidean norm and supported in
+$[-\tfrac{1}{2} + \delta, \tfrac{1}{2} - \delta]^2$. Mollifying with a radial
+$\rho \in C^\infty_c(B(0, \delta/2))$ yields $1$-Lipschitz $g_\delta = \rho * d_\delta \in
+C^\infty_c(Q)$, whose rotated gradient
+$\varphi_\delta = (-\partial_2 g_\delta, \partial_1 g_\delta)$ lies in $\cT(Q)$ with
+$\dv\,\varphi_\delta = 0$. Testing $\pm\varphi_\delta$ in $\|Du - w_{b, a}\|_{\cM(Q)}$ and
+integrating by parts gives
+$\|Du - w_{b, a}\|_{\cM(Q)} \ge 2|a|\int_{\R^2} g_\delta = 2|a|\int_{\R^2} d_\delta$. With
+$r = \tfrac{1}{2} - \delta$, $\int_{-r}^r (r - \max(|x|, |y|))\,dx = r^2 - y^2$ and hence
+$\int_{\R^2} d_\delta = \tfrac{4}{3} r^3$, giving
+$\tfrac{8}{3}(\tfrac{1}{2} - \delta)^3 |a| \le \|Du - w_{b, a}\|_{\cM(Q)}$; letting
+$\delta \to 0^+$ yields $|a| \le 3\,\|Du - w_{b, a}\|_{\cM(Q)}$.
+\end{proof}
+
+\subsection{Even quintic-bubble square calibration}
+For $s \in [0, 1]$, slicing $Q$ in $z_1$ gives $\int_{-1/2}^{1/2} |z_1 + s z_2|\,dz_1 =
+\tfrac{1}{4} + s^2 z_2^2$, and integrating over $z_2 \in [-\tfrac{1}{2}, \tfrac{1}{2}]$
+yields
+\begin{equation}\label{eq:kap}
+  \int_Q |z_1 + s z_2|\,dz = \frac{3 + s^2}{12}, \qquad
+  \kappa(s) := \frac{12\sqrt{1 + s^2}}{3 + s^2} \le 3\sqrt{2},
+\end{equation}
+because $18(3 + s^2)^2 - 144(1 + s^2) = 18(1 - s^2)^2 \ge 0$, with equality if and only if
+$s = 1$. Define $\Psi^{(s)} = \kappa(s)(P_1^{(s)}, P_2^{(s)}) : \R^2 \to \R^2$
+(\leandecl{squareCalibField}{3259}), with $\sigma(x, y) = 1$ if $x + s y \ge 0$ and $-1$
+if $x + s y < 0$, by
+\begin{equation}\label{eq:psi}
+\begin{aligned}
+  P_1^{(s)}(x, y) &= (1 - 2 s \sigma y)\Bigl(\frac{1}{2} - \sigma x\Bigr)
+    - \frac{5}{2} s^2\Bigl(\frac{1}{4} - x^2\Bigr)\Bigl(\frac{1}{4} - 3 y^2\Bigr), \\
+  P_2^{(s)}(x, y) &= \Bigl(\frac{1}{4} - y^2\Bigr)(s - 5 s^2 x y).
+\end{aligned}
+\end{equation}
+This adds the divergence-free stream perturbation $(-\partial_y H_s, \partial_x H_s)$ of
+the odd quintic bubble
+$H_s(x, y) = \tfrac{5}{2} s^2 \kappa(s)\,y(\tfrac{1}{4} - x^2)(\tfrac{1}{4} - y^2)$ (which
+vanishes on $\partial Q$): at $s = 0$ it reduces to $(4(\tfrac{1}{2} - |x|), 0)$; at
+$s = 1$ it lowers the origin norm from $\tfrac{3}{2}\sqrt{5/2} \approx 2.3717$ to
+$3\sqrt{2}\sqrt{(11/32)^2 + (1/4)^2} = 3\sqrt{370}/32 \approx 1.8033 < 2$; and oddness of
+$H_s$ keeps $\Psi^{(s)}$ even and orthogonal to rotations.
+
+\begin{lemma}[Properties of $\Psi^{(s)}$]\label{lem:psi}
+For every $s \in [0, 1]$, with $g_s(z) = -\kappa(s)\,\sigma(z_1, z_2)$:
+\textup{(1)} $\Psi^{(s)}$ is continuous and even on $\R^2$;
+\textup{(2)} $\int_Q \langle \Psi^{(s)}, \nabla\eta \rangle\,dz = -\int_Q g_s\,\eta\,dz$
+for all $\eta \in C^\infty_c(\R^2)$;
+\textup{(3)} $\int_Q \langle w_{v, a}, \Psi^{(s)} \rangle\,dz = |v|$ for all
+$v = (v_1, s v_1)$ with $v_1 > 0$ and $a \in \R$; and
+\textup{(4)} $|\Psi^{(s)}(z)| \le 2$ for all $z \in Q$.
+\end{lemma}
+
+\begin{proof}
+Write $P_i = P_i^{(s)}$. For~(1), along $x + s y = 0$ both signs give
+$(1 \mp 2 s y)(\tfrac{1}{2} \pm s y) = \tfrac{1}{2} - 2 s^2 y^2$, while the polynomial
+terms are even and $\sigma(-z) = -\sigma(z)$ off $x + s y = 0$.
+
+For~(2), for $y \in (-\tfrac{1}{2}, \tfrac{1}{2})$ we have $-s y \in [-\tfrac{1}{2},
+\tfrac{1}{2}]$, $P_1(\pm\tfrac{1}{2}, y) = 0$, and
+$\partial_x P_1 = -\sigma + 2 s y + 5 s^2 x(\tfrac{1}{4} - 3 y^2)$ off $x = -s y$; for
+$x \in (-\tfrac{1}{2}, \tfrac{1}{2})$, $P_2(x, \pm\tfrac{1}{2}) = 0$ and
+$\partial_y P_2 = -2 s y - 5 s^2 x(\tfrac{1}{4} - 3 y^2)$. Integrating by parts in each
+variable via Fubini cancels the smooth terms and leaves $-\int_Q g_s\,\eta$.
+
+For~(3), the rotational term $a(-z_2 \Psi^{(s)}_1 + z_1 \Psi^{(s)}_2)$ is odd on $Q = -Q$
+and integrates to $0$; applying~(2) to $\eta(z) = (z_1 + s z_2)\chi(z)$ with
+$\chi \in C^\infty_c(\R^2)$ equal to $1$ near $\overline{Q}$ and using~\eqref{eq:kap} gives
+$v_1 \int_Q (\Psi^{(s)}_1 + s \Psi^{(s)}_2) = v_1 \kappa(s)\int_Q |z_1 + s z_2| =
+v_1\sqrt{1 + s^2} = |v|$.
+
+For~(4), we verify $36(1 + s^2)(P_1^2 + P_2^2) \le (3 + s^2)^2$ on
+$[-\tfrac{1}{2}, \tfrac{1}{2}]^2$. The case $s = 0$ is immediate ($36(\tfrac{1}{2} -
+|x|)^2 \le 9$). Assume $0 < s \le 1$; by evenness take $x + s y \ge 0$ ($\sigma = 1$,
+$-s y \le x \le \tfrac{1}{2}$), and put $u = s^2 \in (0, 1]$ and $t = y^2 \in
+[0, \tfrac{1}{4}]$. Factoring
+$P_1 = (\tfrac{1}{2} - x)\bigl(1 - 2 s y - \tfrac{5}{2} u(\tfrac{1}{2} + x)(\tfrac{1}{4} -
+3 t)\bigr)$ gives $P_1 \ge 0$: this is clear if $t \ge \tfrac{1}{12}$, while for
+$t \le \tfrac{1}{12}$ one has $1 - 2 s y - \tfrac{5}{8} u + \tfrac{15}{2} u t =
+\tfrac{15}{2}(s y - \tfrac{2}{15})^2 + \tfrac{13}{15} - \tfrac{5}{8} u \ge \tfrac{29}{120}
+> 0$.
+
+\emph{Case A \textup{(}$0 \le t \le 1/12$\textup{)}.} Since
+$\partial_x^2 P_1 = 5 u(\tfrac{1}{4} - 3 t) \ge 0$, $P_1 \ge 0$, and $P_2$ is affine in
+$x$, the function $x \mapsto P_1^2 + P_2^2$ is convex on $[-s y, \tfrac{1}{2}]$. At
+$x = \tfrac{1}{2}$, $P_1 = 0$ and $|s y| < \tfrac{3}{10}$, so $|1 - \tfrac{5}{2} s y| \le
+\tfrac{7}{4}$, $P_2^2 \le \tfrac{49}{256} u$, and $(3 + u)^2 - 36(1 + u)\tfrac{49}{256} u =
+9 - \tfrac{57}{64} u - \tfrac{377}{64} u^2 \ge \tfrac{71}{32} > 0$. At $x = -s y$,
+dropping $-\tfrac{15}{2} u^2 t^2 \le 0$ and $-5 u t^2 \le 0$ yields
+$0 \le P_1(-s y, y) \le \tilde A(t) := \tfrac{1}{2} - \tfrac{5}{32} u +
+\tfrac{1}{8} u(5 u - 1) t$ and $0 \le P_2(-s y, y)/s \le \tilde B(t) := \tfrac{1}{4} +
+(\tfrac{5}{4} u - 1) t$. By convexity of $t \mapsto \tilde A(t)^2 + u \tilde B(t)^2$ on
+$[0, \tfrac{1}{12}]$, it suffices to check $t = 0$, where
+\[
+  (3 + u)^2 - 36(1 + u)\bigl(\tilde A(0)^2 + u \tilde B(0)^2\bigr)
+  = \frac{u}{256}(96 + 895 u - 225 u^2) > 0,
+\]
+and $t = \tfrac{1}{12}$ (with $\tilde A(\tfrac{1}{12}) = \tfrac{1}{2} - \tfrac{1}{6} u +
+\tfrac{5}{96} u^2$, $\tilde B(\tfrac{1}{12}) = \tfrac{1}{6} + \tfrac{5}{48} u$), where
+\[
+  (3 + u)^2 - 36(1 + u)\bigl(\tilde A(\tfrac{1}{12})^2 + u \tilde B(\tfrac{1}{12})^2\bigr)
+  = \frac{u}{256}(512 + 480 u - 996 u^2 + 35 u^3 - 25 u^4) > 0
+\]
+on $(0, 1]$, since the quartic equals
+$6 + (1 - u)(506 + 986 u - 10 u^2 + 25 u^3) > 0$.
+
+\emph{Case B \textup{(}$1/12 < t \le 1/4$\textup{)}.} Here
+$0 \le P_1 \le (1 - 2 s y)(\tfrac{1}{2} + s y) + \tfrac{5}{8} u(3 t - \tfrac{1}{4}) =
+\tfrac{1}{2} - \tfrac{1}{6} u - \tfrac{1}{8} u(t - \tfrac{1}{12}) \le \tfrac{1}{2} -
+\tfrac{1}{6} s^2$, and $|x y| \le \tfrac{1}{4}$. If $s \le \tfrac{7}{10}$, then
+$|P_2| \le \tfrac{1}{6} s(1 + \tfrac{5}{4} s)$ and
+$(3 + s^2)^2 - 36(1 + s^2)\bigl((\tfrac{1}{2} - \tfrac{1}{6} s^2)^2 +
+\tfrac{1}{36} s^2(1 + \tfrac{5}{4} s)^2\bigr) =
+s^2(2 - \tfrac{5}{2} s + \tfrac{55}{16} s^2 - \tfrac{5}{2} s^3 - \tfrac{41}{16} s^4) \ge
+s^2(2 - \tfrac{5}{2} s + \tfrac{691}{1600} s^2) > 0$ on $(0, \tfrac{7}{10}]$. If
+$s > \tfrac{7}{10}$ and $t \ge \tfrac{1}{8}$, then
+$|P_2| \le \tfrac{1}{8} s(1 + \tfrac{5}{4} s)$ and the gap is
+$s^2(\tfrac{39}{16} - \tfrac{45}{32} s + \tfrac{1167}{256} s^2 - \tfrac{45}{32} s^3 -
+\tfrac{481}{256} s^4) \ge s^2(\tfrac{39}{16} - \tfrac{45}{32} s + \tfrac{163}{128} s^2) >
+0$ on $(0, 1]$. If $s > \tfrac{7}{10}$ and $\tfrac{1}{12} < t < \tfrac{1}{8}$, then
+$|y| < 1/\sqrt{8} < \tfrac{9}{25}$, $|x y| \le \tfrac{9}{50}$,
+$|P_2| \le \tfrac{1}{6} s(1 + \tfrac{9}{10} s)$, and the gap is
+$s^2(2 - \tfrac{9}{5} s + \tfrac{419}{100} s^2 - \tfrac{9}{5} s^3 - \tfrac{181}{100} s^4)
+\ge s^2(2 - \tfrac{9}{5} s + \tfrac{29}{50} s^2) > 0$ on $(0, 1]$.
+\end{proof}
+
+\subsection{Proofs of Theorems~\ref{thm:sq} and~\ref{thm:eq}}
+
+\begin{lemma}[Translational bound, \leandecl{centeredSquare\us translation\us bound}{4092}]\label{lem:trans}
+For every $u \in BV(Q)$, $b \in \R^2$, and $a \in \R$,
+$|b| \le 2\,\|Du - w_{b, a}\|_{\cM(Q)} + 3\sqrt{2}\,\|u\|_{L^1(Q)}$; when $b \ne 0$ and
+$s = \min(|b_1|, |b_2|) / \max(|b_1|, |b_2|) \in [0, 1]$, the factor $3\sqrt{2}$ refines
+to $\kappa(s)$.
+\end{lemma}
+
+\begin{proof}
+For $b \ne 0$, pick a dihedral symmetry $S \in D_4 \subset O(2)$ such that $v = Sb$ obeys
+$v_1 > 0$ and $0 \le v_2 \le v_1$; then $S(Q) = Q$ and
+$S(w_{b, a}(S^{-1} z)) = w_{v, \pm a}(z)$. Applying Lemmas~\ref{lem:calib}
+and~\ref{lem:psi} to $\Psi^{(v_2 / v_1)}$ with $M_0 = 2$ and
+$M_1 = \kappa(v_2 / v_1) \le 3\sqrt{2}$ yields both bounds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sq}]
+Transferring to $Q$ and writing $w = w_{b, a}$ a.e.\ by Theorem~\ref{thm:ker}, combining
+Lemma~\ref{lem:dual}(1),~\eqref{eq:l1kill}, Lemma~\ref{lem:rot}, and Lemma~\ref{lem:trans}
+yields~\eqref{eq:decsq} since $1 + 2 + 3\sqrt{6}/6 = 3 + \sqrt{6}/2$; also
+$3 + \sqrt{6}/2 < 3\sqrt{2}$ as $648 = (18\sqrt{2})^2 < (51/2)^2 = 2601/4$. Thus
+$3\sqrt{2} \in \cA((0, 1)^2)$. Conversely, testing $u(x) = x_1 + x_2 - 1 \in C^\infty(\R^2)$
+and $w \equiv (1, 1)$ via~\eqref{eq:aff} and~\eqref{eq:kap} at $s = 1$ gives
+$\|Du\|_{\cM((0, 1)^2)} = \sqrt{2}$, $\|Du - w\|_{\cM((0, 1)^2)} = 0$, and
+$\|u\|_{L^1((0, 1)^2)} = 1/3$, forcing $C \ge 3\sqrt{2}$ and proving~(2)--(3). For~(4), if
+$0 < L \le 1$ then $3 + \sqrt{6}/2 < 3\sqrt{2}/L$, so~\eqref{eq:decsq} and
+Theorem~\ref{thm:struct}(2) give $3\sqrt{2}/L \in \cA((0, L)^2)$, while the same diagonal
+test in~\eqref{eq:scale} forces $C \ge 3\sqrt{2}/L$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:eq}]
+Sufficiency of~(1)--(3) is immediate from~\eqref{eq:aff} and~\eqref{eq:kap} at $s = 1$.
+Conversely, if equality holds, comparing with~\eqref{eq:decsq} and using
+$3 + \sqrt{6}/2 < 3\sqrt{2}$ forces $\|Du - w\|_{\cM((0, 1)^2)} = 0$. Shifting to
+$(u_0, w_0)$ on $Q$ with $w_0 = w_{b, a}$ a.e., Lemma~\ref{lem:rot} forces $a = 0$, and
+$\|Du_0 - b\|_{\cM(Q)} = 0$ implies that $u_0(z) - \langle b, z \rangle$ has zero
+distributional gradient on $Q$, hence $u_0(z) = \langle b, z \rangle + c$ a.e.\ for some
+$c \in \R$. If $b = 0$, then $3\sqrt{2}\,|c| = 0$ gives~(1). If $b \ne 0$, then
+$|b| = 3\sqrt{2}\,\|u_0\|_{L^1(Q)}$ and the refined bound of Lemma~\ref{lem:trans} give
+$\kappa(s) \ge 3\sqrt{2}$, forcing $s = 1$ by~\eqref{eq:kap}, i.e.,
+$b = (\alpha, \varepsilon\alpha)$ with $\alpha \ne 0$ and $\varepsilon \in \{1, -1\}$.
+Setting $\gamma = c/\alpha$ (and flipping $z_2$ if $\varepsilon = -1$), we have
+$\int_Q |z_1 + z_2 + \gamma|\,dz = 1/3 = \int_Q (z_1 + z_2 + \gamma)\,\sgn(z_1 + z_2)\,dz$.
+Since $|t + \gamma| - (t + \gamma)\,\sgn(t) \ge 0$ everywhere and equals $2|t + \gamma| >
+0$ strictly between $0$ and $-\gamma$, any $\gamma \ne 0$ would yield a positive-measure
+open slab in $Q$ contradicting equality. Thus $\gamma = c = 0$, which shifts back to~(2)
+for $\varepsilon = 1$ and~(3) for $\varepsilon = -1$.
+\end{proof}
+
+\section{General-Dimensional Theory and Domain Variation}\label{sec:genN}
+
+\subsection{Proof of Theorem~\ref{thm:struct}}
+For~(1), if $T(x) = Rx + x_0$ with $R \in O(N)$, then $\tilde\varphi(x) =
+R^{-1}\varphi(Tx)$ gives a bijection $\cT(T(\Omega)) \to \cT(\Omega)$ with
+$\dv\,\tilde\varphi = (\dv\,\varphi) \circ T$, conjugating symmetric matrix fields by $R$
+preserves $\ker \cE$, and $T$ preserves $\cL^N$, whence $\cA(T(\Omega)) = \cA(\Omega)$ and
+$C_*(T(\Omega)) = C_*(\Omega)$. For~(2), rescaling $u_r(y) = u(r^{-1} y)$,
+$w_r(y) = r^{-1} w(r^{-1} y)$, and $\varphi(x) = \psi(rx)$ for $r > 0$ gives
+$\|Du_r\|_{\cM(r\Omega)} = r^{N - 1}\|Du\|_{\cM(\Omega)}$,
+$\|Du_r - w_r\|_{\cM(r\Omega)} = r^{N - 1}\|Du - w\|_{\cM(\Omega)}$, and
+$\|u_r\|_{L^1(r\Omega)} = r^N\|u\|_{L^1(\Omega)}$; dividing by $r^{N - 1}$
+gives~\eqref{eq:scale}.
+
+For~(3), for any Killing field $w(x) = Ax + b$ ($A^{\mathsf{T}} = -A$), any $\delta > 0$,
+and any cutoff $\zeta \in C^\infty_c(\Omega)$ with $0 \le \zeta \le 1$, $\zeta \equiv 1$
+on a compact $K \subset \Omega$, and $|D\zeta| \le M_\zeta$, set
+$s_\delta(x) = \sqrt{|w(x)|^2 + \delta^2}$ and
+$\varphi_\delta(x) = \zeta(x) s_\delta(x)^{-1} w(x) \in \cT(\Omega)$. Because
+$A_{ii} = 0$ and $\sum_{i, j} w_i A_{ji} w_j = 0$ by skew-symmetry of $A$, we obtain the
+exact cancellation $\dv\,\varphi_\delta = s_\delta^{-1}\langle \nabla\zeta, w \rangle$, so
+$|\dv\,\varphi_\delta| \le M_\zeta$ independently of $(w, \delta)$, while
+$\langle w, \varphi_\delta \rangle \ge |w| - \delta$ on $K$. Testing $\varphi_\delta$ in
+$\|Du - w\|_{\cM(\Omega)}$ and sending $\delta \to 0^+$ yields
+\begin{equation}\label{eq:intkill}
+  \int_K |Ax + b|\,dx \le \|Du - w\|_{\cM(\Omega)} + M_\zeta\,\|u\|_{L^1(\Omega)}.
+\end{equation}
+Given $\varepsilon > 0$ (assuming $N \ge 1$, the case $N = 0$ being trivial), the
+homogeneous functional $F(A, b) = \int_\Omega |Ax + b|\,dx$ has positive minimum $m_0 > 0$
+on the compact unit sphere of $\{A^{\mathsf{T}} = -A\} \times \R^N$ and
+$\sup_{x \in \Omega} |Ax + b| \le C_0 \|(A, b)\|$. Choosing a compact $K \subset \Omega$
+with $C_0|\Omega \setminus K| \le \tfrac{\varepsilon}{1 + \varepsilon} m_0$ gives
+$\int_\Omega |Ax + b| \le (1 + \varepsilon)\int_K |Ax + b|$ for all $(A, b)$; combining
+Lemma~\ref{lem:dual}(1) and~\eqref{eq:intkill} for a cutoff $\zeta \equiv 1$ on $K$
+proves~\eqref{eq:decN} with $M = (1 + \varepsilon) M_\zeta$. Thus
+$\max(2 + \varepsilon, M) \in \cA(\Omega)$, and closedness of $\cA(\Omega)$ yields
+$C_*(\Omega) \in \cA(\Omega)$.
+
+For~(4), if $0 < r_1 \le r_2$,~\eqref{eq:scale} gives $\cA(r_1 \Omega) \subset
+\cA(r_2 \Omega)$ and $(r_2 / r_1)\cA(r_2 \Omega) \subset \cA(r_1 \Omega)$, hence
+$C_*(r_2 \Omega) \le C_*(r_1 \Omega) \le (r_2 / r_1) C_*(r_2 \Omega)$ and
+$|C_*(r\Omega) - C_*(r_0 \Omega)| \le \frac{|r - r_0|}{\min(r, r_0)} C_*(r_0 \Omega)$,
+implying continuity on $(0, \infty)$. \qed
+
+\subsection{Phase-averaged sawtooth-slab lower bound and proof of Theorem~\ref{thm:genN}}
+For $\varepsilon \in (0, 1)$ and $\{t\} = t - \lfloor t \rfloor \in [0, 1)$, let
+$s_\varepsilon(t) = \{t\}$ on $\{t\} \le 1 - \varepsilon$ and
+$\frac{1 - \varepsilon}{\varepsilon}(1 - \{t\})$ on $\{t\} > 1 - \varepsilon$, with
+piecewise-constant derivative $s'_\varepsilon(t) = 1$ for $\{t\} < 1 - \varepsilon$ and
+$-(1 - \varepsilon)/\varepsilon$ for $\{t\} \ge 1 - \varepsilon$
+(\leandecl{sawUnit}{6635}, \leandecl{sawDeriv}{6639}). Then $0 \le s_\varepsilon \le 1$,
+$\int_0^1 |s'_\varepsilon| = 2(1 - \varepsilon)$, and
+$\int_0^1 |s'_\varepsilon - 1| = 1$.
+
+\begin{proposition}[Sawtooth-slab lower bound]\label{prop:slab}
+Let $N \ge 1$, let $\Omega \subset \R^N$ be bounded and open, and let $a \le b$. Writing
+$\Omega_L = \{x \in \Omega : x_1 < a\}$, $\Omega_M = \{x \in \Omega : a < x_1 < b\}$, and
+$\Omega_R = \{x \in \Omega : x_1 > b\}$, every $C \in \cA(\Omega)$ satisfies
+\begin{equation}\label{eq:slab}
+  |\Omega_L| + |\Omega_R| + 2\,|\Omega_M| \le
+  C\Bigl(|\Omega_M| + \int_{\Omega_L} (a - x_1)\,dx + \int_{\Omega_R} (x_1 - b)\,dx\Bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $\varepsilon \in (0, 1)$, $k > 0$, and phase $\theta \in (0, 1]$, define continuous
+$f_\theta : \R \to \R$ equal to $t - a$ for $t \le a$,
+$k^{-1}(s_\varepsilon(k(t - a) + \theta) - s_\varepsilon(\theta))$ for $a < t \le b$, and
+$t - b + k^{-1}(s_\varepsilon(k(b - a) + \theta) - s_\varepsilon(\theta))$ for $t > b$,
+and set $u_\theta(x) = f_\theta(x_1) \in BV(\Omega)$ and $w \equiv e_1 \in \ker \cE(\Omega)$.
+By Fubini integration by parts and inner regularity on the disjoint open sets where
+$f'_\theta > 0$ and $f'_\theta < 0$,
+$\|Du_\theta\|_{\cM(\Omega)} \ge |\Omega_L| + |\Omega_R| + \int_{\Omega_M}
+|s'_\varepsilon(k(x_1 - a) + \theta)|\,dx$,
+$\|Du_\theta - e_1\|_{\cM(\Omega)} \le \int_{\Omega_M}
+|s'_\varepsilon(k(x_1 - a) + \theta) - 1|\,dx$, and
+$\|u_\theta\|_{L^1(\Omega)} \le I_{LR} + k^{-1}|\Omega|$, where $I_{LR}$ is the sum of the
+two ramp integrals in~\eqref{eq:slab}. Averaging~\eqref{eq:poinc} over $\theta \in (0, 1]$
+by Fubini and $1$-periodicity yields
+$|\Omega_L| + |\Omega_R| + 2(1 - \varepsilon)|\Omega_M| \le
+C(|\Omega_M| + I_{LR} + k^{-1}|\Omega|)$; letting $k \to \infty$ and then
+$\varepsilon \to 0^+$ gives~\eqref{eq:slab}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:genN}]
+For~(1), pick $B > 0$ with $|x_1| < B$ on $\Omega$, put $a_0 = \inf_{x \in \Omega} x_1$,
+choose $\ell \in (0, \tfrac{1}{4}]$ such that $\Omega_L = \{x \in \Omega : x_1 < a_0 +
+\ell\}$ is nonempty (hence $|\Omega_L| > 0$), and apply Proposition~\ref{prop:slab} with
+$a = a_0 + \ell$ and $b = B$ ($\Omega_R = \emptyset$): every $C \in \cA(\Omega)$ obeys
+$|\Omega_L| + 2|\Omega_M| \le C(|\Omega_M| + \ell|\Omega_L|)$, so subtracting
+$2(|\Omega_M| + \ell|\Omega_L|)$ and using $1 - 2\ell \ge \tfrac{1}{2}$ yields
+$C_*(\Omega) \ge 2 + |\Omega_L|/(2|\Omega|) > 2$.
+
+For~(2), given $\varepsilon > 0$, take $M \ge 0$ from~\eqref{eq:decN} with $\varepsilon/2$;
+for $r \ge \max(1, M/(2 + \varepsilon/2))$, Theorem~\ref{thm:struct}(2) and Part~(1) give
+$2 < C_*(r\Omega) \le 2 + \varepsilon/2$, so $C_*(r\Omega) \to 2$. Fixing
+$B(x_0, \rho) \subset \Omega$ ($\rho > 0$), for every $e \in \mathbb{S}^{N - 1}$ and
+$c \in \R$ one of $B(x_0 \pm \tfrac{\rho}{2} e, \tfrac{\rho}{4}) \subset \Omega$ obeys
+$|\langle e, x \rangle - c| \ge \tfrac{\rho}{4}$, so $\Lambda_1(\Omega) \in (0, \infty)$;
+testing~\eqref{eq:scale} against $u(x) = \langle e, x \rangle - c$, $w \equiv e$
+via~\eqref{eq:aff} yields $\Lambda_1(\Omega) \le r C_*(r\Omega)$.
+
+For~(3), fix $\chi_0 \in C^\infty_c(B(0, \tfrac{3}{4}))$ with $0 \le \chi_0 \le 1$,
+$\chi_0 \equiv 1$ on $\overline{B(0, \tfrac{1}{2})}$, and
+$M_1 = \max(1, \sup |D\chi_0|)$; put
+$\mu_N = \min_{\|(A', b')\| = 1} \int_{B(0, 1/2)} |A' y + b'|\,dy > 0$,
+$\alpha_N = (N^2 + 1)|B(0, 1)|/\mu_N$, and $\kappa_N = \alpha_N M_1 > 0$. If
+$B(x_0, r) \subset \Omega \subset B(x_0, R)$, rescaling $(A', b') = (rA, Ax_0 + b)$ gives
+$\int_\Omega |Ax + b| \le \alpha_N (R/r)^{N+1}\int_{B(x_0, r/2)} |Ax + b|$; applying
+Lemma~\ref{lem:dual}(1) and~\eqref{eq:intkill} with $\zeta(x) = \chi_0(r^{-1}(x - x_0))$
+($|D\zeta| \le M_1 / r$) yields~\eqref{eq:sand}.
+
+For~(4), every ball $B(x_0, r)$ ($r > 0$) is a smooth bounded domain via
+$g(x) = |x - x_0|^2 - r^2$; Part~(1) gives containment in $(2, \infty)$, and by Part~(2)
+and continuity of $r \mapsto C_*(r B(0, 1))$ (Theorem~\ref{thm:struct}(4)) the intermediate
+value theorem realizes every $C > 2$ as $C_*(B(0, r))$.
+
+For~(5), set $a = \max(M, 1) + 1 > 1$ and $\Omega_a = \{(x_1, x_2) \in \R^2 :
+a^{-2} x_1^2 + a^2 x_2^2 < \pi^{-1}\}$, the image of $B(0, \pi^{-1/2})$ under
+$(z_1, z_2) \mapsto (a z_1, a^{-1} z_2)$ ($\det = 1$). Then $\Omega_a$ is a smooth bounded
+domain with $\cL^2(\Omega_a) = 1$, and testing $u(x) = x_2$, $w \equiv (0, 1)$ (noting
+$|x_2| < (a\sqrt{\pi})^{-1} < a^{-1}$ on $\Omega_a$) gives $1 \le C_*(\Omega_a)/a$, so
+$C_*(\Omega_a) \ge a > M$.
+\end{proof}
+
+\section{Exact One-Dimensional Phase Transition}\label{sec:1d}
+
+\begin{proof}[Proof of Theorem~\ref{thm:1d}]
+Let $L > 0$, write $C = 4/L$ if $L \le 4/3$ and $C = 1 + \sqrt{L/(L - 1)}$ if $L > 4/3$
+(\leandecl{intervalBestConst}{189}), and shift $(0, L)$ to $I_L = (-L/2, L/2)$. Put
+$h = \max\bigl(\tfrac{L}{2} - \tfrac{C - 1}{C}, 0\bigr) \in [0, \tfrac{L}{2})$,
+$p(t) = \min\bigl(C - 1, C(\tfrac{L}{2} - |t|)\bigr)$, and $g(t) = C$ for $t < -h$, $0$ for
+$|t| \le h$, and $-C$ for $t > h$. When $L \le 4/3$, $h = 0$ and
+$\int_{-L/2}^{L/2} p = C L^2 / 4 = L$. When $L > 4/3$, setting
+$r = \sqrt{L/(L - 1)} \in (1, 2)$ gives $C = 1 + r$, $L = r^2/(r^2 - 1)$,
+$h = \frac{r(2 - r)}{2(r^2 - 1)} > 0$, and
+$\int_{-L/2}^{L/2} p = (C - 1)(L - \tfrac{C - 1}{C}) = r\bigl(\frac{r^2}{r^2 - 1} -
+\frac{r}{r + 1}\bigr) = L$. In both cases $p(\pm L/2) = 0$, $0 \le p \le C - 1$,
+$|g| \le C$, and $\int_{I_L} p\,\eta' = -\int_{I_L} g\,\eta$ for all
+$\eta \in C^\infty_c(\R)$. Since any $w \in \ker \cE(I_L)$ equals a constant $b \in \R$
+a.e.\ by Theorem~\ref{thm:ker}, Lemmas~\ref{lem:calib} and~\ref{lem:dual}(1) with
+$\psi = \sgn(b)\,p$ give $|b|\,L \le (C - 1)\|Du - b\|_{\cM(I_L)} + C\|u\|_{L^1(I_L)}$ and
+thus $C \in \cA(I_L)$.
+
+Conversely, let $D \in \cA(I_L)$. If $L \le 4/3$, testing $u(t) = t$ and $w \equiv 1$ gives
+$L \le D(L^2/4)$, so $D \ge 4/L$. If $L > 4/3$, with $r = \sqrt{L/(L - 1)} \in (1, 2)$ and
+$\ell = \frac{r}{r + 1} = L - \sqrt{L(L - 1)} \in (0, L/2)$, applying
+Proposition~\ref{prop:slab} on $I_L$ at symmetric thresholds $\pm(\tfrac{L}{2} - \ell)$
+yields $2L - 2\ell \le D(L - 2\ell + \ell^2)$; since $2L - 2\ell = \frac{2r}{r^2 - 1}$ and
+$L - 2\ell + \ell^2 = \frac{2r}{(r - 1)(r + 1)^2}$, we obtain $D \ge 1 + r = C$.
+\end{proof}
+
+\section{Formal Verification Summary}\label{sec:lean}
+
+The complete proof is formalized in Lean~4 over Mathlib in
+\texttt{Mathoverflow212234.lean} (8,544 lines, namespace \texttt{Mathoverflow212234}), with
+zero \texttt{sorry}, zero \texttt{decide} or \texttt{native\us decide}, zero heartbeat
+overrides, and only the three standard Lean axioms (\texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}). The core definitions group into:
+\begin{itemize}[leftmargin=1.6em]
+\item ambient space and differential operators: \leandecl{Eucl}{70},
+  \leandecl{stdBasis}{80}, \leandecl{divergence}{84}, and
+  \leandecl{matrixDivergence}{88};
+\item dual total-variation functionals and spaces:
+  \leandecl{IsAdmissibleTest}{93}, \leandecl{tvGradSet}{97},
+  \leandecl{tvGradSubSet}{102}, \leandecl{tvGrad}{108}, \leandecl{tvGradSub}{112},
+  \leandecl{l1Norm}{117}, and \leandecl{IsBV}{121};
+\item distributional symmetric gradient, Killing fields, and constants:
+  \leandecl{IsInKerSymGrad}{127}, \leandecl{admissibleConstants}{138},
+  the infimum \leandecl{bestConstant}{144}, \leandecl{killingField}{148}, and
+  \leandecl{affineConstant}{173};
+\item model domains, calibration, and one-dimensional law:
+  \leandecl{unitSquare}{153}, \leandecl{centeredSquare}{157},
+  \leandecl{openInterval1D}{161}, the predicate
+  \leandecl{IsSmoothBoundedDomain}{165}, \leandecl{vec2}{178},
+  \leandecl{pKill}{182}, \leandecl{squareCalibField}{3259}, and
+  \leandecl{intervalBestConst}{189}.
+\end{itemize}
+Table~\ref{tab:decls} lists all 26 exported theorems.
+
+\begin{table}[htbp]
+\centering
+\caption{Exported theorems in \texttt{Mathoverflow212234.lean}.}\label{tab:decls}
+\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Declaration & Line & Result \\
+\midrule
+\texttt{mem\_kerSymGrad\_iff} & \texttt{\#L1219} & Thm.~\ref{thm:ker}: Killing characterization of $\ker \cE(\Omega)$ \\
+\texttt{admissibleConstants\_isometry\_eq} & \texttt{\#L2742} & Thm.~\ref{thm:struct}(1): rigid-motion invariance of $\cA(\Omega)$ \\
+\texttt{bestConstant\_isometry\_invariant} & \texttt{\#L2760} & Thm.~\ref{thm:struct}(1): rigid-motion invariance of $C_*(\Omega)$ \\
+\texttt{centeredSquare\_rotation\_bound} & \texttt{\#L2858} & Lem.~\ref{lem:rot}: $|a| \le 3\|Du - w_{b, a}\|_{\cM(Q)}$ \\
+\texttt{centeredSquare\_translation\_bound} & \texttt{\#L4092} & Lem.~\ref{lem:trans}: $|b| \le 2\|Du - w\|_{\cM(Q)} + 3\sqrt{2}\|u\|_{L^1(Q)}$ \\
+\texttt{unitSquare\_decoupled\_inequality} & \texttt{\#L4653} & Thm.~\ref{thm:sq}(1): decoupled coefficient $3 + \sqrt{6}/2$ \\
+\texttt{isLeast\_unitSquare} & \texttt{\#L4668} & Thm.~\ref{thm:sq}(2): $3\sqrt{2}$ is least in $\cA((0, 1)^2)$ \\
+\texttt{bestConstant\_unitSquare} & \texttt{\#L4723} & Thm.~\ref{thm:sq}(2): $C_*((0, 1)^2) = 3\sqrt{2}$ \\
+\texttt{unitSquare\_equality\_iff} & \texttt{\#L4731} & Thm.~\ref{thm:eq}: full extremizer classification on $(0, 1)^2$ \\
+\texttt{isLeast\_unitSquare\_smooth} & \texttt{\#L5149} & Thm.~\ref{thm:sq}(3): $C^\infty$ smooth coincidence on $(0, 1)^2$ \\
+\texttt{mem\_admissibleConstants\_smul\_iff} & \texttt{\#L5194} & Thm.~\ref{thm:struct}(2): dilation scaling of $\cA(r\Omega)$ \\
+\texttt{bestConstant\_scaledSquare} & \texttt{\#L5382} & Thm.~\ref{thm:sq}(4): $C_*((0, L)^2) = 3\sqrt{2}/L$ ($0 < L \le 1$) \\
+\texttt{forall\_gt\_two\_exists\_decoupled} & \texttt{\#L5911} & Thm.~\ref{thm:struct}(3): general-$N$ decoupled bound ($2 + \varepsilon$) \\
+\texttt{isLeast\_bestConstant} & \texttt{\#L5942} & Thm.~\ref{thm:struct}(3): attainment $C_*(\Omega) = \min \cA(\Omega)$ \\
+\texttt{bestConstant\_smul\_antitone} & \texttt{\#L5976} & Thm.~\ref{thm:struct}(4): monotonicity of $r \mapsto C_*(r\Omega)$ \\
+\texttt{bestConstant\_smul\_le\_mul} & \texttt{\#L5993} & Thm.~\ref{thm:struct}(4): bound $C_*(r_1\Omega) \le (r_2/r_1)C_*(r_2\Omega)$ \\
+\texttt{continuousOn\_bestConstant\_smul} & \texttt{\#L6018} & Thm.~\ref{thm:struct}(4): continuity of $r \mapsto C_*(r\Omega)$ \\
+\texttt{two\_lt\_bestConstant} & \texttt{\#L7315} & Thm.~\ref{thm:genN}(1): universal strict bound $C_*(\Omega) > 2$ \\
+\texttt{tendsto\_bestConstant\_smul\_atTop} & \texttt{\#L7413} & Thm.~\ref{thm:genN}(2): limit $\lim_{r \to \infty} C_*(r\Omega) = 2$ \\
+\texttt{affineConstant\_le\_mul\_bestConstant\_smul} & \texttt{\#L7497} & Thm.~\ref{thm:genN}(2): $0 < \Lambda_1(\Omega) \le r C_*(r\Omega)$ \\
+\texttt{bestConstant\_ball\_sandwich\_le} & \texttt{\#L7549} & Thm.~\ref{thm:genN}(3): quantitative inner-outer ball bound \\
+\texttt{range\_bestConstant\_ball} & \texttt{\#L7846} & Thm.~\ref{thm:genN}(4): range $(2, \infty)$ on Euclidean balls \\
+\texttt{range\_bestConstant\_smoothDomain} & \texttt{\#L7889} & Thm.~\ref{thm:genN}(4): range $(2, \infty)$ on smooth domains \\
+\texttt{fixedArea\_smoothDomains\_unbounded} & \texttt{\#L7904} & Thm.~\ref{thm:genN}(5): unboundedness at unit planar area \\
+\texttt{isLeast\_interval} & \texttt{\#L8281} & Thm.~\ref{thm:1d}: least constant on $(0, L) \subset \R$ \\
+\texttt{bestConstant\_interval} & \texttt{\#L8537} & Thm.~\ref{thm:1d}: closed form and $L = 4/3$ transition \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{ACDM97}
+\raggedright
+
+\bibitem[ACDM97]{ACDM97}
+L.~Ambrosio, A.~Coscia, and G.~Dal Maso, \emph{Fine properties of functions with bounded
+deformation}, Arch. Rational Mech. Anal. \textbf{139} (1997), no.~3, 201--238,
+doi:\texttt{10.1007/s002050050051}.
+
+\bibitem[AD04]{AD04}
+G.~Acosta and R.~G. Duran, \emph{An optimal Poincare inequality in $L^1$ for convex
+domains}, Proc. Amer. Math. Soc. \textbf{132} (2004), no.~1, 195--202,
+doi:\texttt{10.1090/S0002-9939-03-07004-7}.
+
+\bibitem[AFP00]{AFP00}
+L.~Ambrosio, N.~Fusco, and D.~Pallara, \emph{Functions of Bounded Variation and Free
+Discontinuity Problems}, Oxford Mathematical Monographs, The Clarendon Press, Oxford
+University Press, New York, 2000.
+
+\bibitem[Anz83]{Anz83}
+G.~Anzellotti, \emph{Pairings between measures and bounded functions and compensated
+compactness}, Ann. Mat. Pura Appl.~(4) \textbf{135} (1983), no.~1, 293--318,
+doi:\texttt{10.1007/BF01781073}.
+
+\bibitem[BH20]{BH20}
+K.~Bredies and M.~Holler, \emph{Higher-order total variation approaches and
+generalisations}, Inverse Problems \textbf{36} (2020), no.~12, 123001,
+doi:\texttt{10.1088/1361-6420/ab8f80}.
+
+\bibitem[BKP10]{BKP10}
+K.~Bredies, K.~Kunisch, and T.~Pock, \emph{Total generalized variation}, SIAM J.~Imaging
+Sci. \textbf{3} (2010), no.~3, 492--526, doi:\texttt{10.1137/090769521}.
+
+\bibitem[BKV13]{BKV13}
+K.~Bredies, K.~Kunisch, and T.~Valkonen, \emph{Properties of $L^1$-$\TGV^2$: The
+one-dimensional case}, J.~Math. Anal. Appl. \textbf{398} (2013), no.~1, 438--454,
+doi:\texttt{10.1016/j.jmaa.2012.08.053}.
+
+\bibitem[BV11]{BV11}
+K.~Bredies and T.~Valkonen, \emph{Inverse problems with second-order Total Generalized
+Variation constraints}, in \emph{Proceedings of the 9th International Conference on
+Sampling Theory and Applications (SampTA 2011)}, Singapore, 2011,
+arXiv:\texttt{2005.09725}.
+
+\bibitem[Jum15]{Jum15}
+JumpJump, \emph{The best constant in Poincare-liked inequality in $BV$ and $BD$ space},
+MathOverflow question 212234, asked and edited July~24, 2015,
+\url{https://mathoverflow.net/questions/212234}.
+
+\bibitem[PB15]{PB15}
+K.~Papafitsoros and K.~Bredies, \emph{A study of the one dimensional total generalised
+variation regularisation problem}, Inverse Probl. Imaging \textbf{9} (2015), no.~2,
+511--550, doi:\texttt{10.3934/ipi.2015.9.511}.
+
+\bibitem[TS80]{TS80}
+R.~Temam and G.~Strang, \emph{Functions of bounded deformation}, Arch. Rational Mech. Anal.
+\textbf{75} (1980), no.~1, 7--21, doi:\texttt{10.1007/BF00284617}.
+
+\end{thebibliography}
+
+\end{document}
