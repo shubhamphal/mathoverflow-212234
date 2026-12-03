@@ -1,0 +1,38 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow212234.mem_kerSymGrad_iff",
+    "Mathoverflow212234.admissibleConstants_isometry_eq",
+    "Mathoverflow212234.bestConstant_isometry_invariant",
+    "Mathoverflow212234.centeredSquare_rotation_bound",
+    "Mathoverflow212234.centeredSquare_translation_bound",
+    "Mathoverflow212234.unitSquare_decoupled_inequality",
+    "Mathoverflow212234.isLeast_unitSquare",
+    "Mathoverflow212234.bestConstant_unitSquare",
+    "Mathoverflow212234.unitSquare_equality_iff",
+    "Mathoverflow212234.isLeast_unitSquare_smooth",
+    "Mathoverflow212234.mem_admissibleConstants_smul_iff",
+    "Mathoverflow212234.bestConstant_scaledSquare",
+    "Mathoverflow212234.forall_gt_two_exists_decoupled",
+    "Mathoverflow212234.isLeast_bestConstant",
+    "Mathoverflow212234.bestConstant_smul_antitone",
+    "Mathoverflow212234.bestConstant_smul_le_mul",
+    "Mathoverflow212234.continuousOn_bestConstant_smul",
+    "Mathoverflow212234.two_lt_bestConstant",
+    "Mathoverflow212234.tendsto_bestConstant_smul_atTop",
+    "Mathoverflow212234.affineConstant_le_mul_bestConstant_smul",
+    "Mathoverflow212234.bestConstant_ball_sandwich_le",
+    "Mathoverflow212234.range_bestConstant_ball",
+    "Mathoverflow212234.range_bestConstant_smoothDomain",
+    "Mathoverflow212234.fixedArea_smoothDomains_unbounded",
+    "Mathoverflow212234.isLeast_interval",
+    "Mathoverflow212234.bestConstant_interval"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

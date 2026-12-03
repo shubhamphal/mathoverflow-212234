@@ -1,0 +1,252 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The Exact Best Constant and Geometric Variation of a Poincare-Type Inequality in BV and BD Spaces (MathOverflow 212234)"
+  description: >-
+    Complete, self-contained Lean 4 resolution of MathOverflow question 212234
+    (posed by JumpJump on July 24, 2015), together with the companion AMS LaTeX
+    paper in paper/mathoverflow_212234.tex. For an open domain Omega in R^N
+    endowed with the isotropic Radon total-variation norm and the distributional
+    kernel ker E(Omega) of the symmetric gradient E w = (grad w + grad w^T) / 2,
+    determines the exact optimal constant C_*((0, 1)^2) = 3 sqrt(2) in the
+    second-order total generalized variation Poincare-type inequality
+    ||Du||_{M(Omega)} <= C (||Du - w||_{M(Omega)} + ||u||_{L^1(Omega)}) via a
+    one-parameter family of even quintic-bubble divergence-free dual
+    calibrations, proves the sharper decoupled estimate with coefficient
+    3 + sqrt(6) / 2 < 3 sqrt(2), C^infinity smooth coincidence, scaled-square
+    evaluation C_*((0, L)^2) = 3 sqrt(2) / L for 0 < L <= 1, and complete iff
+    classification of all extremizers on (0, 1)^2 as the zero pair and the two
+    centered diagonal affine families u(x) = alpha (x_1 + x_2 - 1) and
+    u(x) = alpha (x_1 - x_2). In arbitrary dimension N >= 1, proves the
+    distributional Killing-field characterization of ker E(Omega), full
+    Euclidean isometry invariance, exact dilation scaling, universal attainment
+    of C_*(Omega) with decoupled threshold 2, monotonicity and continuity of
+    r |-> C_*(r Omega), universal strict lower bound C_*(Omega) > 2, large-scale
+    limit lim_{r -> infty} C_*(r Omega) = 2, affine small-scale lower bound
+    Lambda_1(Omega) <= r C_*(r Omega), quantitative inner-outer ball bound
+    C_*(Omega) <= 1 + kappa_N (R / r)^{N + 1} max(1, 1 / r), exact range
+    (2, infty) on Euclidean balls and smooth bounded domains, unboundedness over
+    unit-area smooth planar domains, and in dimension N = 1 the exact closed
+    form C_*((0, L)) = 4 / L for 0 < L <= 4 / 3 and 1 + sqrt(L / (L - 1)) for
+    L > 4 / 3.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.AP", "math.FA", "math.OC", "math.CA"]
+  msc2020: ["49J45", "26D10", "46E35", "35A23", "49Q20"]
+
+sources:
+  - title: "The Exact Best Constant and Geometric Variation of a Poincare-Type Inequality in BV and BD Spaces"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_212234.tex"
+    relationship: "other"
+    note: "Original complete resolution of MathOverflow question 212234 establishing C_*((0, 1)^2) = 3 sqrt(2) with decoupled bound 3 + sqrt(6) / 2 < 3 sqrt(2) and full extremizer rigidity via even quintic-bubble dual calibration, distributional Killing characterization, general-N domain-variation theory and exact range (2, infty) on smooth bounded domains, fixed-area unboundedness, and exact 1D phase transition at L = 4 / 3; formalized in Mathoverflow212234.lean with AMS paper paper/mathoverflow_212234.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "The best constant in Poincare-liked inequality in BV and BD space"
+    authors:
+      - "JumpJump"
+    type: "website"
+    location: "https://mathoverflow.net/questions/212234"
+    relationship: "background"
+    note: "Source MathOverflow question 212234 (asked and edited July 24, 2015), asking for the optimal constant C = C_*(Omega) in ||Du||_{M(Omega)} <= C (||Du - w||_{M(Omega)} + ||u||_{L^1(Omega)}) over u in BV(Omega) and w in ker E(Omega), how C_*(Omega) depends on the domain Omega (including whether it can be made arbitrarily larger or smaller), and its explicit value on the planar unit square."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained proof over Mathlib of all twenty-six exported
+    theorems in namespace Mathoverflow212234: mem_kerSymGrad_iff,
+    admissibleConstants_isometry_eq, bestConstant_isometry_invariant,
+    centeredSquare_rotation_bound, centeredSquare_translation_bound,
+    unitSquare_decoupled_inequality, isLeast_unitSquare,
+    bestConstant_unitSquare, unitSquare_equality_iff,
+    isLeast_unitSquare_smooth, mem_admissibleConstants_smul_iff,
+    bestConstant_scaledSquare, forall_gt_two_exists_decoupled,
+    isLeast_bestConstant, bestConstant_smul_antitone,
+    bestConstant_smul_le_mul, continuousOn_bestConstant_smul,
+    two_lt_bestConstant, tendsto_bestConstant_smul_atTop,
+    affineConstant_le_mul_bestConstant_smul, bestConstant_ball_sandwich_le,
+    range_bestConstant_ball, range_bestConstant_smoothDomain,
+    fixedArea_smoothDomains_unbounded, isLeast_interval, and
+    bestConstant_interval.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 120 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 212234 (JumpJump, July 2015); formalized directly over Mathlib without sorry, decide, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents discovered the even quintic-bubble unit-square calibration, extremizer rigidity proof, divergence-free regularized Killing-field estimate, phase-averaged sawtooth-slab lower bound, general-N domain-variation theory, and exact 1D phase transition at L = 4 / 3, wrote Mathoverflow212234.lean, and prepared paper/mathoverflow_212234.tex."
+
+fidelity:
+  divergences: >-
+    None. tvGrad and tvGradSub formalize verbatim the isotropic dual Radon
+    total-variation norms ||Du||_{M(Omega)} and ||Du - w||_{M(Omega)} over
+    C^1_c(Omega; R^N) test fields of pointwise Euclidean norm at most 1; IsBV
+    formalizes u in L^1(Omega) with finite ||Du||_{M(Omega)}; IsInKerSymGrad
+    formalizes verbatim the distributional kernel of E w = (grad w + grad w^T) /
+    2 against smooth compactly supported symmetric matrix fields (certified by
+    mem_kerSymGrad_iff to equal skew-symmetric affine Killing fields A x + b
+    a.e.); and admissibleConstants and bestConstant formalize the exact optimal
+    constant C_*(Omega) both on the open unit square (0, 1)^2 (where the open
+    interior is the canonical domain of BV/BD duality for [0, 1]^2) and across
+    smooth and general bounded connected open domains in R^N.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and comparator across all twenty-six exported theorems (zero sorry, zero decide or native_decide, zero maxHeartbeats overrides, strictly standard axioms propext, Classical.choice, and Quot.sound), verbatim fidelity audit against MathOverflow question 212234 and Bredies-Valkonen (2011, Theorem 3.3, equation (4)), independent exact rational and dense grid verification of the quintic-bubble calibration norm bound, decoupled square constant, 1D phase transition at L = 4 / 3, and Table 1 constants, and programmatic declaration-level alignment check against paper/mathoverflow_212234.tex."
+
+alignment:
+  namespace: "Mathoverflow212234"
+  statements:
+    - source: "Theorem 1.2 (paper/mathoverflow_212234.tex); distributional Killing-field characterization of ker E(Omega)"
+      lean: "Mathoverflow212234.mem_kerSymGrad_iff"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves w in ker E(Omega) on connected open Omega iff w(x) = A x + b a.e. with A^T = -A."
+    - source: "Theorem 1.3(1) (paper/mathoverflow_212234.tex); Euclidean rigid-motion invariance of admissible constants"
+      lean: "Mathoverflow212234.admissibleConstants_isometry_eq"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves admissibleConstants is invariant under all Euclidean rigid motions x |-> R x + x_0."
+    - source: "Theorem 1.3(1) (paper/mathoverflow_212234.tex); Euclidean rigid-motion invariance of C_*(Omega)"
+      lean: "Mathoverflow212234.bestConstant_isometry_invariant"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves C_*(T(Omega)) = C_*(Omega) for every orthogonal isometry R and translation x_0."
+    - source: "Lemma 3.1 (paper/mathoverflow_212234.tex); sharp L^1-free rotational bound on the centered unit square"
+      lean: "Mathoverflow212234.centeredSquare_rotation_bound"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves |a| <= 3 ||Du - w_{b, a}||_{M(Q)} on Q = (-1/2, 1/2)^2 via rotated mollified pyramid gradients."
+    - source: "Lemma 3.3 (paper/mathoverflow_212234.tex); sharp translational bound on the centered unit square"
+      lean: "Mathoverflow212234.centeredSquare_translation_bound"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves |b| <= 2 ||Du - w_{b, a}||_{M(Q)} + 3 sqrt(2) ||u||_{L^1(Q)} via the even quintic-bubble calibration."
+    - source: "Theorem 1.4(1) (paper/mathoverflow_212234.tex); sharper decoupled inequality on (0, 1)^2"
+      lean: "Mathoverflow212234.unitSquare_decoupled_inequality"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves ||Du||_M <= (3 + sqrt(6) / 2) ||Du - w||_M + 3 sqrt(2) ||u||_{L^1} on (0, 1)^2 with 3 + sqrt(6) / 2 < 3 sqrt(2)."
+    - source: "Theorem 1.4(2) (paper/mathoverflow_212234.tex); IsLeast characterization of 3 sqrt(2) on (0, 1)^2"
+      lean: "Mathoverflow212234.isLeast_unitSquare"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves 3 sqrt(2) is the least element of admissibleConstants 2 unitSquare."
+    - source: "Theorem 1.4(2) (paper/mathoverflow_212234.tex); exact optimal constant C_*((0, 1)^2) = 3 sqrt(2)"
+      lean: "Mathoverflow212234.bestConstant_unitSquare"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Evaluates bestConstant 2 unitSquare = 3 sqrt(2), answering the unit-square question of MathOverflow 212234."
+    - source: "Theorem 1.5 (paper/mathoverflow_212234.tex); complete classification of extremizers on (0, 1)^2"
+      lean: "Mathoverflow212234.unitSquare_equality_iff"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves equality holds iff (u, w) = 0 a.e. or u = alpha (x_1 + x_2 - 1), w = (alpha, alpha) or u = alpha (x_1 - x_2), w = (alpha, -alpha) a.e."
+    - source: "Theorem 1.4(3) (paper/mathoverflow_212234.tex); C^infinity smooth coincidence on (0, 1)^2"
+      lean: "Mathoverflow212234.isLeast_unitSquare_smooth"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves restricting u to C^infinity(R^2) leaves the least constant on (0, 1)^2 equal to 3 sqrt(2)."
+    - source: "Theorem 1.3(2) (paper/mathoverflow_212234.tex); exact dilation scaling of admissible constants"
+      lean: "Mathoverflow212234.mem_admissibleConstants_smul_iff"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Characterizes C in admissibleConstants N (r • Omega) by weighting ||u||_{L^1(Omega)} by r > 0."
+    - source: "Theorem 1.4(4) (paper/mathoverflow_212234.tex); exact optimal constant on scaled squares (0, L)^2 for 0 < L <= 1"
+      lean: "Mathoverflow212234.bestConstant_scaledSquare"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves C_*((0, L)^2) = 3 sqrt(2) / L for every 0 < L <= 1."
+    - source: "Theorem 1.3(3) (paper/mathoverflow_212234.tex); general-N decoupled inequality with arbitrary threshold 2 + epsilon"
+      lean: "Mathoverflow212234.forall_gt_two_exists_decoupled"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves existence of M >= 0 giving ||Du||_M <= (2 + epsilon) ||Du - w||_M + M ||u||_{L^1} on any bounded connected open set."
+    - source: "Theorem 1.3(3) (paper/mathoverflow_212234.tex); attainment of the minimum constant C_*(Omega)"
+      lean: "Mathoverflow212234.isLeast_bestConstant"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves bestConstant N Omega is the least element of admissibleConstants N Omega on every bounded connected open set."
+    - source: "Theorem 1.3(4) (paper/mathoverflow_212234.tex); monotonicity of r |-> C_*(r Omega)"
+      lean: "Mathoverflow212234.bestConstant_smul_antitone"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves C_*(r_2 Omega) <= C_*(r_1 Omega) for 0 < r_1 <= r_2."
+    - source: "Theorem 1.3(4) (paper/mathoverflow_212234.tex); reciprocal scaling upper bound under homothety"
+      lean: "Mathoverflow212234.bestConstant_smul_le_mul"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves C_*(r_1 Omega) <= (r_2 / r_1) C_*(r_2 Omega) for 0 < r_1 <= r_2."
+    - source: "Theorem 1.3(4) (paper/mathoverflow_212234.tex); continuity of r |-> C_*(r Omega) on (0, infty)"
+      lean: "Mathoverflow212234.continuousOn_bestConstant_smul"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves the homothety profile r |-> C_*(r Omega) is continuous on (0, infty)."
+    - source: "Theorem 1.6(1) (paper/mathoverflow_212234.tex); universal strict lower bound C_*(Omega) > 2"
+      lean: "Mathoverflow212234.two_lt_bestConstant"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves C_*(Omega) > 2 for every nonempty bounded open Omega in R^N (N >= 1) with nonempty admissible set."
+    - source: "Theorem 1.6(2) (paper/mathoverflow_212234.tex); universal large-scale limit lim_{r -> infty} C_*(r Omega) = 2"
+      lean: "Mathoverflow212234.tendsto_bestConstant_smul_atTop"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves C_*(r Omega) -> 2 as r -> infty for every bounded connected open Omega in R^N (N >= 1)."
+    - source: "Theorem 1.6(2) (paper/mathoverflow_212234.tex); affine small-scale lower bound Lambda_1(Omega) <= r C_*(r Omega)"
+      lean: "Mathoverflow212234.affineConstant_le_mul_bestConstant_smul"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves 0 < Lambda_1(Omega) <= r C_*(r Omega) for all r > 0 in every dimension N >= 1."
+    - source: "Theorem 1.6(3) (paper/mathoverflow_212234.tex); quantitative inner-outer ball sandwich bound"
+      lean: "Mathoverflow212234.bestConstant_ball_sandwich_le"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves C_*(Omega) <= 1 + kappa_N (R / r)^{N + 1} max(1, 1 / r) whenever B(x_0, r) subset Omega subset B(x_0, R)."
+    - source: "Theorem 1.6(4) (paper/mathoverflow_212234.tex); exact range (2, infty) on Euclidean balls"
+      lean: "Mathoverflow212234.range_bestConstant_ball"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves {C_*(B(0, r)) : r > 0} = (2, infty) for every N >= 1."
+    - source: "Theorem 1.6(4) (paper/mathoverflow_212234.tex); exact range (2, infty) on smooth bounded domains"
+      lean: "Mathoverflow212234.range_bestConstant_smoothDomain"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves {C_*(Omega) : Omega smooth bounded domain in R^N} = (2, infty) for every N >= 1."
+    - source: "Theorem 1.6(5) (paper/mathoverflow_212234.tex); unboundedness over unit-area smooth planar domains"
+      lean: "Mathoverflow212234.fixedArea_smoothDomains_unbounded"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Constructs unit-area smooth open ellipses in R^2 with arbitrarily large C_*(Omega)."
+    - source: "Theorem 1.7 (paper/mathoverflow_212234.tex); IsLeast characterization of the 1D optimal constant"
+      lean: "Mathoverflow212234.isLeast_interval"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves intervalBestConst L is the least element of admissibleConstants 1 (0, L) for all L > 0."
+    - source: "Theorem 1.7 (paper/mathoverflow_212234.tex); exact 1D closed form and phase transition at L = 4 / 3"
+      lean: "Mathoverflow212234.bestConstant_interval"
+      module: "Mathoverflow212234"
+      status: "proved"
+      note: "Proves C_*((0, L)) = 4 / L for 0 < L <= 4 / 3 and 1 + sqrt(L / (L - 1)) for L > 4 / 3."
